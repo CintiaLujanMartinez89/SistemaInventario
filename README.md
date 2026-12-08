@@ -17,6 +17,7 @@ Sistema de inventario para pequeños comercios desarrollado en C# WinForms y SQL
 - SQLite
 - Git
 - GitHub
+- GitHub Copilot (asistencia de desarrollo)
 
 ## Estado del proyecto
 
