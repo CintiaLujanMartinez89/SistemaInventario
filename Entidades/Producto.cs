@@ -16,6 +16,7 @@ using System.Threading.Tasks;
             public decimal PrecioVenta { get; set; }
             public int StockActual { get; set; }
             public int StockMinimo { get; set; }
+            public int CategoriaId { get; set; }
         }
     }
 

@@ -76,6 +76,10 @@
     <Compile Include="Entidades\MovimientoStock.cs" />
     <Compile Include="Entidades\Producto.cs" />
     <Compile Include="Entidades\Proveedor.cs" />
+    <Compile Include="Dao\CategoriaDao.cs" />
+    <Compile Include="Dao\ProductoDao.cs" />
+    <Compile Include="Dao\ProveedorDao.cs" />
+    <Compile Include="Dao\MovimientoStockDao.cs" />
     <Compile Include="FrmPrincipal.cs">
       <SubType>Form</SubType>
     </Compile>
