@@ -14,6 +14,7 @@ namespace SistemaInventario
         [STAThread]
         static void Main()
         {
+            SQLitePCL.Batteries_V2.Init();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new FrmPrincipal());
