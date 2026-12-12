@@ -76,10 +76,12 @@
     <Compile Include="Entidades\MovimientoStock.cs" />
     <Compile Include="Entidades\Producto.cs" />
     <Compile Include="Entidades\Proveedor.cs" />
+    <Compile Include="Entidades\Usuario.cs" />
     <Compile Include="Dao\CategoriaDao.cs" />
     <Compile Include="Dao\ProductoDao.cs" />
     <Compile Include="Dao\ProveedorDao.cs" />
     <Compile Include="Dao\MovimientoStockDao.cs" />
+    <Compile Include="Dao\UsuarioDao.cs" />
     <Compile Include="Formularios\FormularioModuloBase.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -95,6 +97,12 @@
     <Compile Include="Formularios\FrmMovimientosStock.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Formularios\FrmAcceso.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FrmUsuarios.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Formularios\FrmInformes.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -106,6 +114,8 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Utilidades\ConexionBD.cs" />
+    <Compile Include="Utilidades\HashContrasena.cs" />
+    <Compile Include="Utilidades\SesionUsuario.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="FrmPrincipal.resx">
       <DependentUpon>FrmPrincipal.cs</DependentUpon>

@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Data.Sqlite;
+using SistemaInventario.Utilidades;
 
 namespace SistemaInventario.Formularios
 {
@@ -9,7 +10,9 @@ namespace SistemaInventario.Formularios
     {
         protected readonly FlowLayoutPanel PanelCampos;
         protected readonly DataGridView Tabla;
+        protected event EventHandler BusquedaCambiada;
         private readonly FlowLayoutPanel _panelBotones;
+        private readonly TextBox _cuadroBusqueda;
 
         protected FormularioModuloBase(string titulo, string descripcion)
         {
@@ -51,10 +54,25 @@ namespace SistemaInventario.Formularios
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
 
+            Label etiquetaBusqueda = new Label
+            {
+                Text = "Buscar:",
+                AutoSize = true,
+                Location = new Point(24, 316)
+            };
+
+            _cuadroBusqueda = new TextBox
+            {
+                Location = new Point(85, 311),
+                Size = new Size(360, 24),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+            _cuadroBusqueda.TextChanged += FiltrarTabla;
+
             Tabla = new DataGridView
             {
-                Location = new Point(24, 310),
-                Size = new Size(940, 210),
+                Location = new Point(24, 345),
+                Size = new Size(940, 175),
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
@@ -81,6 +99,8 @@ namespace SistemaInventario.Formularios
             Controls.Add(etiquetaDescripcion);
             Controls.Add(PanelCampos);
             Controls.Add(_panelBotones);
+            Controls.Add(etiquetaBusqueda);
+            Controls.Add(_cuadroBusqueda);
             Controls.Add(Tabla);
             Controls.Add(botonVolver);
         }
@@ -124,6 +144,19 @@ namespace SistemaInventario.Formularios
             return boton;
         }
 
+        protected void AplicarPermisosEdicion(params Button[] botonesDeEdicion)
+        {
+            if (SesionUsuario.EsAdministrador)
+            {
+                return;
+            }
+
+            foreach (Button boton in botonesDeEdicion)
+            {
+                boton.Visible = false;
+            }
+        }
+
         protected void EstablecerCamposHabilitados(bool habilitados)
         {
             foreach (Control contenedor in PanelCampos.Controls)
@@ -153,6 +186,44 @@ namespace SistemaInventario.Formularios
         {
             int indice = Tabla.Rows.Add(valores);
             Tabla.Rows[indice].Tag = dato;
+            Tabla.Rows[indice].Visible = CoincideConBusqueda(Tabla.Rows[indice]);
+        }
+
+        private void FiltrarTabla(object sender, EventArgs e)
+        {
+            Tabla.CurrentCell = null;
+            Tabla.ClearSelection();
+
+            foreach (DataGridViewRow fila in Tabla.Rows)
+            {
+                fila.Visible = CoincideConBusqueda(fila);
+            }
+
+            EventHandler manejador = BusquedaCambiada;
+            if (manejador != null)
+            {
+                manejador(this, EventArgs.Empty);
+            }
+        }
+
+        private bool CoincideConBusqueda(DataGridViewRow fila)
+        {
+            string busqueda = _cuadroBusqueda.Text.Trim();
+            if (busqueda.Length == 0)
+            {
+                return true;
+            }
+
+            foreach (DataGridViewCell celda in fila.Cells)
+            {
+                string valor = Convert.ToString(celda.Value);
+                if (valor != null && valor.IndexOf(busqueda, StringComparison.CurrentCultureIgnoreCase) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         protected void EjecutarOperacion(Action accion)

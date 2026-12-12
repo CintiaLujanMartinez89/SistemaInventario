@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 using SistemaInventario.Formularios;
+using SistemaInventario.Utilidades;
 
 namespace SistemaInventario
 {
@@ -35,6 +36,21 @@ namespace SistemaInventario
                 Location = new Point(39, 82)
             };
 
+            Label usuarioActual = new Label
+            {
+                Text = SesionUsuario.UsuarioActual.NombreUsuario + " - " + SesionUsuario.UsuarioActual.Rol,
+                AutoSize = true,
+                Location = new Point(520, 40)
+            };
+
+            Button botonCerrarSesion = new Button
+            {
+                Text = "Cerrar sesión",
+                Size = new Size(125, 32),
+                Location = new Point(640, 68)
+            };
+            botonCerrarSesion.Click += (emisor, argumentos) => Close();
+
             FlowLayoutPanel opciones = new FlowLayoutPanel
             {
                 Location = new Point(30, 130),
@@ -47,9 +63,15 @@ namespace SistemaInventario
             AgregarOpcion(opciones, "Proveedores", () => AbrirFormulario(new FrmProveedores()));
             AgregarOpcion(opciones, "Movimientos de stock", () => AbrirFormulario(new FrmMovimientosStock()));
             AgregarOpcion(opciones, "Informes", () => AbrirFormulario(new FrmInformes()));
+            if (SesionUsuario.EsAdministrador)
+            {
+                AgregarOpcion(opciones, "Usuarios", () => AbrirFormulario(new FrmUsuarios()));
+            }
 
             Controls.Add(titulo);
             Controls.Add(subtitulo);
+            Controls.Add(usuarioActual);
+            Controls.Add(botonCerrarSesion);
             Controls.Add(opciones);
         }
 

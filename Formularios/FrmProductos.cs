@@ -59,8 +59,10 @@ namespace SistemaInventario.Formularios
             _btnEliminar = AgregarBoton("Eliminar", EliminarProducto);
             _btnActualizar = AgregarBoton("Actualizar lista", ActualizarLista);
             Tabla.CellClick += SeleccionarProducto;
+            BusquedaCambiada += RestablecerSeleccionAlBuscar;
 
             EstablecerCamposHabilitados(false);
+            AplicarPermisosEdicion(_btnNuevo, _btnEditar, _btnGuardar, _btnCancelar, _btnEliminar);
             EjecutarOperacion(CargarDatos);
             ActualizarEstadoBotones();
         }
@@ -281,6 +283,18 @@ namespace SistemaInventario.Formularios
                 LimpiarCamposVisuales();
                 ActualizarEstadoBotones();
             }
+        }
+
+        private void RestablecerSeleccionAlBuscar(object sender, EventArgs e)
+        {
+            if (_modoEdicion)
+            {
+                return;
+            }
+
+            _productoSeleccionado = null;
+            LimpiarCamposVisuales();
+            ActualizarEstadoBotones();
         }
 
         private void LimpiarCampos(object sender, EventArgs e)
