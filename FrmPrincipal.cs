@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
+using Microsoft.Data.Sqlite;
 using SistemaInventario.Formularios;
 using SistemaInventario.Utilidades;
 
@@ -66,6 +68,7 @@ namespace SistemaInventario
             if (SesionUsuario.EsAdministrador)
             {
                 AgregarOpcion(opciones, "Usuarios", () => AbrirFormulario(new FrmUsuarios()));
+                AgregarOpcion(opciones, "Crear copia de seguridad", CrearCopiaSeguridad);
             }
 
             Controls.Add(titulo);
@@ -73,6 +76,59 @@ namespace SistemaInventario
             Controls.Add(usuarioActual);
             Controls.Add(botonCerrarSesion);
             Controls.Add(opciones);
+        }
+
+        private void CrearCopiaSeguridad()
+        {
+            using (SaveFileDialog dialogo = new SaveFileDialog())
+            {
+                dialogo.Title = "Guardar copia de seguridad de la base de datos";
+                dialogo.Filter = "Base de datos SQLite (*.db)|*.db";
+                dialogo.DefaultExt = "db";
+                dialogo.AddExtension = true;
+                dialogo.FileName = "SistemaInventario_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".db";
+                dialogo.OverwritePrompt = true;
+
+                if (dialogo.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                try
+                {
+                    CopiaSeguridadBD.Crear(dialogo.FileName);
+                    MessageBox.Show(this,
+                        "La copia de seguridad se creó correctamente en:\r\n" + dialogo.FileName,
+                        "Copia de seguridad",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+                catch (SqliteException ex)
+                {
+                    MessageBox.Show(this, "SQLite: " + ex.Message, "No se pudo crear la copia",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                catch (IOException ex)
+                {
+                    MessageBox.Show(this, ex.Message, "No se pudo crear la copia",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                catch (UnauthorizedAccessException ex)
+                {
+                    MessageBox.Show(this, ex.Message, "No se pudo crear la copia",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                catch (ArgumentException ex)
+                {
+                    MessageBox.Show(this, ex.Message, "No se pudo crear la copia",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    MessageBox.Show(this, ex.Message, "No se pudo crear la copia",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
         }
 
         private static void AgregarOpcion(FlowLayoutPanel panel, string texto, Action accion)

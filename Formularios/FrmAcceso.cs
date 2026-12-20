@@ -14,12 +14,16 @@ namespace SistemaInventario.Formularios
     {
         private readonly UsuarioDao _usuarioDao = new UsuarioDao();
         private readonly TextBox _txtUsuario = new TextBox();
+        private readonly TextBox _txtCorreo = new TextBox();
         private readonly TextBox _txtContrasena = new TextBox();
         private readonly TextBox _txtConfirmarContrasena = new TextBox();
         private readonly Label _lblTitulo = new Label();
         private readonly Label _lblAyuda = new Label();
+        private readonly Label _lblCorreo = new Label();
+        private readonly Label _lblContrasena = new Label();
         private readonly Label _lblConfirmar = new Label();
         private readonly Button _btnAccion = new Button();
+        private readonly Button _btnRecuperar = new Button();
         private bool _configurandoAdministrador;
 
         public FrmAcceso()
@@ -34,29 +38,38 @@ namespace SistemaInventario.Formularios
             _lblTitulo.SetBounds(30, 20, 360, 32);
             _lblTitulo.Font = new Font("Segoe UI", 16, FontStyle.Bold);
 
-            Label lblUsuario = new Label { Text = "Usuario", Left = 32, Top = 78, AutoSize = true };
-            _txtUsuario.SetBounds(32, 100, 350, 28);
+            Label lblUsuario = new Label { Text = "Usuario", Left = 32, Top = 70, AutoSize = true };
+            _txtUsuario.SetBounds(32, 92, 350, 28);
 
-            Label lblContrasena = new Label { Text = "Contraseña", Left = 32, Top = 140, AutoSize = true };
-            _txtContrasena.SetBounds(32, 162, 350, 28);
+            _lblCorreo.Text = "Correo electrónico";
+            _lblCorreo.SetBounds(32, 120, 350, 20);
+            _txtCorreo.SetBounds(32, 142, 350, 28);
+
+            _lblContrasena.Text = "Contraseña";
+            _lblContrasena.SetBounds(32, 170, 350, 20);
+            _txtContrasena.SetBounds(32, 192, 350, 28);
             _txtContrasena.UseSystemPasswordChar = true;
 
             _lblConfirmar.Text = "Confirmar contraseña";
-            _lblConfirmar.SetBounds(32, 202, 350, 20);
-            _txtConfirmarContrasena.SetBounds(32, 224, 350, 28);
+            _lblConfirmar.SetBounds(32, 220, 350, 20);
+            _txtConfirmarContrasena.SetBounds(32, 242, 350, 28);
             _txtConfirmarContrasena.UseSystemPasswordChar = true;
 
-            _lblAyuda.SetBounds(32, 258, 350, 34);
+            _lblAyuda.SetBounds(32, 280, 350, 34);
             _lblAyuda.ForeColor = Color.DimGray;
 
-            _btnAccion.SetBounds(257, 295, 125, 32);
+            _btnAccion.SetBounds(257, 345, 125, 32);
             _btnAccion.Click += AccionSolicitada;
+            _btnRecuperar.Text = "Olvidé contraseña";
+            _btnRecuperar.SetBounds(32, 235, 155, 32);
+            _btnRecuperar.Click += RecuperarContrasena;
             AcceptButton = _btnAccion;
 
             Controls.AddRange(new Control[]
             {
-                _lblTitulo, lblUsuario, _txtUsuario, lblContrasena, _txtContrasena,
-                _lblConfirmar, _txtConfirmarContrasena, _lblAyuda, _btnAccion
+                _lblTitulo, lblUsuario, _txtUsuario, _lblCorreo, _txtCorreo,
+                _lblContrasena, _txtContrasena, _lblConfirmar, _txtConfirmarContrasena,
+                _lblAyuda, _btnAccion, _btnRecuperar
             });
 
             ActualizarPantalla();
@@ -71,12 +84,18 @@ namespace SistemaInventario.Formularios
                 _lblAyuda.Text = _configurandoAdministrador
                     ? "Crea el primer usuario. La contraseña debe tener al menos 8 caracteres."
                     : "Ingresa tus credenciales para continuar.";
+                _lblCorreo.Visible = _configurandoAdministrador;
+                _txtCorreo.Visible = _configurandoAdministrador;
                 _lblConfirmar.Visible = _configurandoAdministrador;
                 _txtConfirmarContrasena.Visible = _configurandoAdministrador;
+                _lblContrasena.Top = _configurandoAdministrador ? 170 : 130;
+                _txtContrasena.Top = _configurandoAdministrador ? 192 : 152;
+                _lblAyuda.Top = _configurandoAdministrador ? 280 : 195;
+                _btnRecuperar.Visible = !_configurandoAdministrador;
                 _btnAccion.Text = _configurandoAdministrador ? "Crear y entrar" : "Ingresar";
-                ClientSize = new Size(420, _configurandoAdministrador ? 340 : 280);
+                ClientSize = new Size(420, _configurandoAdministrador ? 400 : 285);
                 _btnAccion.Top = ClientSize.Height - 45;
-                _lblAyuda.Top = ClientSize.Height - 82;
+                _btnRecuperar.Top = ClientSize.Height - 45;
             }
             catch (SqliteException ex)
             {
@@ -117,7 +136,10 @@ namespace SistemaInventario.Formularios
 
             try
             {
-                _usuarioDao.CrearAdministradorInicial(_txtUsuario.Text, _txtContrasena.Text);
+                _usuarioDao.CrearAdministradorInicial(
+                    _txtUsuario.Text,
+                    _txtCorreo.Text,
+                    _txtContrasena.Text);
                 Usuario administrador = _usuarioDao.IniciarSesion(_txtUsuario.Text, _txtContrasena.Text);
                 Entrar(administrador);
             }
@@ -133,6 +155,14 @@ namespace SistemaInventario.Formularios
             catch (SqliteException ex)
             {
                 MostrarError("SQLite: " + ex.Message);
+            }
+        }
+
+        private void RecuperarContrasena(object sender, EventArgs e)
+        {
+            using (FrmRecuperarAcceso formulario = new FrmRecuperarAcceso())
+            {
+                formulario.ShowDialog(this);
             }
         }
 
